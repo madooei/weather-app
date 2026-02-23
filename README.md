@@ -1,6 +1,6 @@
 # Weather App
 
-A simple web application that uses AccuWeather API.
+A simple web application that uses [Open-Meteo's Free Weather API](https://open-meteo.com/).
 
 ## Learning Objectives
 
