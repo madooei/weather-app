@@ -3,21 +3,24 @@ import "./style.css";
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
-function getWeatherForecast(event) {
+async function getWeatherForecast(event) {
   event.preventDefault();
   const city = document.getElementById("city").value.trim();
   document.getElementById("city").value = "";
-  getLocation(city);
+  await getLocation(city);
 }
 
-function getLocation(city) {
-  fetch(`${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1`)
-    .then((response) => response.json())
-    .then((data) => {
-      const location = data.results[0];
-      getCurrentWeather(location);
-    })
-    .catch((err) => console.log(err));
+async function getLocation(city) {
+  try {
+    const response = await fetch(
+      `${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1`,
+    );
+    const data = await response.json();
+    const location = data.results[0];
+    await getCurrentWeather(location);
+  } catch (err) {
+    console.log(err);
+  }
 }
 
 function weatherCodeToDescription(code) {
@@ -47,25 +50,27 @@ function weatherCodeToDescription(code) {
   return descriptions[code] ?? "Unknown";
 }
 
-function getCurrentWeather(location) {
-  const url = `${FORECAST_URL}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code`;
-  fetch(url)
-    .then((response) => response.json())
-    .then((data) => {
-      const forecast = {
-        temperature: data.current.temperature_2m,
-        unit: data.current_units.temperature_2m,
-        description: weatherCodeToDescription(data.current.weather_code),
-      };
-      updateUI(location, forecast);
-    })
-    .catch((err) => console.log(err));
+async function getCurrentWeather(location) {
+  try {
+    const url = `${FORECAST_URL}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code`;
+    const response = await fetch(url);
+    const data = await response.json();
+    const forecast = {
+      temperature: data.current.temperature_2m,
+      unit: data.current_units.temperature_2m,
+      description: weatherCodeToDescription(data.current.weather_code),
+    };
+    updateUI(location, forecast);
+  } catch (err) {
+    console.log(err);
+  }
 }
 
 function updateUI(location, forecast) {
   document.getElementById("name").innerText = location.name;
   document.getElementById("condition").innerText = forecast.description;
-  document.getElementById("temperature").innerHTML = `${forecast.temperature} &#8451;`;
+  document.getElementById("temperature").innerHTML =
+    `${forecast.temperature} &#8451;`;
 }
 
 document
